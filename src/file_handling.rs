@@ -7,11 +7,11 @@ use std::ffi::OsStr;
 use crate::logging::{Logger, Level};
 
 trait ToAbsolutePath {
-    fn to_absolute_path(&self) -> Cow<Path>;
+    fn to_absolute_path(&self) -> Cow<'_,Path>;
 }
 
 impl ToAbsolutePath for Path {
-    fn to_absolute_path(&self) -> Cow<Path> {
+    fn to_absolute_path(&self) -> Cow<'_,Path> {
         if self.is_absolute() {
             return Cow::Borrowed(self);
         } else {
@@ -27,7 +27,7 @@ impl ToAbsolutePath for Path {
 }
 
 impl ToAbsolutePath for &PathBuf {
-    fn to_absolute_path(&self) -> Cow<Path> {
+    fn to_absolute_path(&self) -> Cow<'_,Path> {
         return self.as_path().to_absolute_path();
     }
 }

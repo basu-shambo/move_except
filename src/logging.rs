@@ -35,6 +35,7 @@ impl Logger<std::io::Stdout> {
 }
 
 impl<Writable: Write> Logger<Writable> {
+    #[cfg(test)]
     pub fn with(level: Level, writer: Writable) -> Self {
         return Logger {
             writer: writer,
@@ -59,10 +60,10 @@ impl<Writable: Write> Logger<Writable> {
     pub fn log(self) {
         self.make_final_print();
     }
-    pub fn only(mut self) -> Self {
-        self.lower = false;
-        return self;
-    }
+    // pub fn only(mut self) -> Self {
+    //     self.lower = false;
+    //     return self;
+    // }
     pub fn error(mut self, log: &str) -> Self {
         let coloured_error_log = format!("{RED}ERROR: {log}{RESET}");
         self.conditionally_print_log(&coloured_error_log, Level::Error);

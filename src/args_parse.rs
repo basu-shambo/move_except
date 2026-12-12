@@ -1,7 +1,5 @@
 use crate::logging::{Level, get_help_str};
-use glob::glob;
 use std::fmt;
-use std::path::PathBuf;
 
 #[cfg(test)]
 mod tests;
@@ -87,7 +85,7 @@ impl CLIArgs {
         let mut movement_paths: Vec<String> = Vec::new();
         let mut exclude_paths: Vec<String> = Vec::new();
 
-        for (i, s) in rest_of_args.into_iter().enumerate() {
+        for (_, s) in rest_of_args.into_iter().enumerate() {
             if s.starts_with('-') || s.starts_with("--") {
                 if !(s != "-e" || s != "--exclude") {
                     return Err(ArgsParseError::IncorrectOption(s.to_string()));

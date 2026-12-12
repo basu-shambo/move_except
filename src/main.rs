@@ -1,5 +1,5 @@
 use std::{
-    env, fs,
+    env,
     path::PathBuf,
 };
 
@@ -13,7 +13,7 @@ mod logging;
 use logging::{Level, Logger};
 
 fn main() {
-    let mut program_print_level = Level::Info;
+    let program_print_level;
     let args_vec: Vec<String> = env::args().collect();
     let args_rep: Result<CLIArgs, ArgsParseError> = CLIArgs::from(args_vec.clone());
     if let Err(err) = args_rep {
