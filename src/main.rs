@@ -50,6 +50,14 @@ fn main() {
     };
 
     let (files_to_move, destination_path): (Vec<PathBuf>, PathBuf) = get_files_to_move_and_destination(files_to_move, files_to_exclude, destination);
-    
+
+    if files_to_move.is_empty() {
+        Logger::with_stdout(program_print_level)
+            .info("There are no files to move check the input parameters")
+            .debug(&format!("\nNo files matches any of the pattern in {:?}", globbed_files_to_move ))
+            .log();
+        return;
+    }
+
     handle_file_movement(files_to_move, destination_path, program_print_level, copy_instead);
 }

@@ -7,7 +7,6 @@ This is a tool written for the cases when you need to move a bunch of files into
 - Move or copy files using glob patterns
 - Exclude specific files or directories from operations
 - Verbose logging for debugging
-- Cross-platform support (Linux, macOS, Windows)
 - The destination will be created in case it doesn't already exist
 
 ## Installation
@@ -28,17 +27,17 @@ This is a tool written for the cases when you need to move a bunch of files into
    cargo build --release
    ```
 
-3. The binary will be available at `target/release/move_except` (or `move_except.exe` on Windows).
+. The binary will be available at `target/release/mve` (or `mve.exe` on Windows).
 
 ### Install via Cargo
 ```bash
-cargo install --git https://github.com/yourusername/move_except.git
+cargo install --git https://github.com/basu-shambo/move_except.git
 ```
 
 ## Usage
 
 ```
-move_except [options] <files_to_move> <destination> [-e, --exclude <files_or_folders_to_exclude>]
+mve [options] <files_to_move> <destination> [-e, --exclude <files_or_folders_to_exclude>]
 ```
 
 ### Arguments
@@ -58,22 +57,22 @@ move_except [options] <files_to_move> <destination> [-e, --exclude <files_or_fol
 
 1. Move text files to a backup directory:
    ```bash
-   move_except *.txt /backup/
+   mve *.txt /backup/
    ```
 
 2. Copy Rust source files to a temporary directory:
    ```bash
-   move_except -c src/**/*.rs /tmp/
+   mve -c src/**/*.rs /tmp/
    ```
 
 3. Move directories excluding `node_modules` and `.git`:
    ```bash
-   move_except dir1 dir2 --exclude node_modules .git
+   mve dir1 dir2 --exclude node_modules .git
    ```
 
 4. Verbose move with exclusions:
    ```bash
-   move_except -v *.log /logs/ -e error.log
+   mve -v *.log /logs/ -e error.log
    ```
 
 ## Contributing

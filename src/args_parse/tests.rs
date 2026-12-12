@@ -7,7 +7,7 @@ fn svec(arr: &[&str]) -> Vec<String> {
 #[test]
 fn test_simple_parsing() {
     let input_args: Vec<String> = svec(&[
-        "target/debug/move_except",
+        "target/debug/mve",
         "-c",
         "-v",
         "this_path",
@@ -28,10 +28,10 @@ fn test_simple_parsing() {
 
 #[test]
 fn test_help() {
-    let input_args1: Vec<String> = svec(&["target/debug/move_except", "-h"]);
+    let input_args1: Vec<String> = svec(&["target/debug/mve", "-h"]);
     let parsed_args1: Result<CLIArgs, ArgsParseError> = CLIArgs::from(input_args1);
 
-    let input_args2: Vec<String> = svec(&["target/debug/move_except", "--help"]);
+    let input_args2: Vec<String> = svec(&["target/debug/mve", "--help"]);
     let parsed_args2: Result<CLIArgs, ArgsParseError> = CLIArgs::from(input_args2);
 
     assert_eq!(parsed_args1, Err(ArgsParseError::HelpRequested));
@@ -40,17 +40,17 @@ fn test_help() {
 
 #[test]
 fn test_help_with_others() {
-    let input_args1: Vec<String> = svec(&["target/debug/move_except", "-hcv"]);
+    let input_args1: Vec<String> = svec(&["target/debug/mve", "-hcv"]);
     let parsed_args1: Result<CLIArgs, ArgsParseError> = CLIArgs::from(input_args1);
 
     let input_args2: Vec<String> = svec(&["target/debug/move_expect", "-h", "-c", "-v"]);
     let parsed_args2: Result<CLIArgs, ArgsParseError> = CLIArgs::from(input_args2);
 
     let input_args3: Vec<String> =
-        svec(&["target/debug/move_except", "--help", "--copy", "--verbose"]);
+        svec(&["target/debug/mve", "--help", "--copy", "--verbose"]);
     let parsed_args3: Result<CLIArgs, ArgsParseError> = CLIArgs::from(input_args3);
 
-    let input_args4: Vec<String> = svec(&["target/debug/move_except", "--help", "--verbose"]);
+    let input_args4: Vec<String> = svec(&["target/debug/mve", "--help", "--verbose"]);
     let parsed_args4: Result<CLIArgs, ArgsParseError> = CLIArgs::from(input_args4);
 
     assert_eq!(parsed_args1, Err(ArgsParseError::HelpRequested));
@@ -61,11 +61,11 @@ fn test_help_with_others() {
 
 #[test]
 fn test_full_length_options() {
-    let input_args1: Vec<String> = svec(&["target/debug/move_except", "--help"]);
+    let input_args1: Vec<String> = svec(&["target/debug/mve", "--help"]);
     let parsed_args1: Result<CLIArgs, ArgsParseError> = CLIArgs::from(input_args1);
 
     let input_args2: Vec<String> = svec(&[
-        "target/debug/move_except",
+        "target/debug/mve",
         "--copy",
         "this_path",
         "that_path",
@@ -73,7 +73,7 @@ fn test_full_length_options() {
     let parsed_args2: Result<CLIArgs, ArgsParseError> = CLIArgs::from(input_args2);
 
     let input_args3: Vec<String> = svec(&[
-        "target/debug/move_except",
+        "target/debug/mve",
         "--verbose",
         "this_path",
         "that_path",
@@ -87,11 +87,11 @@ fn test_full_length_options() {
 
 #[test]
 fn test_no_options() {
-    let input_args1: Vec<String> = svec(&["target/debug/move_except", "this_path", "that_path"]);
+    let input_args1: Vec<String> = svec(&["target/debug/mve", "this_path", "that_path"]);
     let parsed_args1: Result<CLIArgs, ArgsParseError> = CLIArgs::from(input_args1);
 
     let input_args2: Vec<String> = svec(&[
-        "target/debug/move_except",
+        "target/debug/mve",
         "this_path",
         "that_path",
         "-e",

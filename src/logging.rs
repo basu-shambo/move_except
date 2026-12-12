@@ -85,10 +85,11 @@ impl<Writable: Write> Logger<Writable> {
 
 pub fn get_help_str() -> &'static str {
     return "\
-    move_except - Move or copy files with optional exclusions
+    USAGE: mve [options] <files_to_move> <destination_dir> [-e, --exclude <files_or_folders_to_exclude>]
 
-    USAGE:
-        mve [options] <files_to_move> <destination_dir> [-e, --exclude <files_or_folders_to_exclude>]
+    Move or copy files into directories, with optional exclusions
+    \x1b[33mNOTE: This is not a strict subset of \x1b[1mmv\x1b[0m
+    Destination is always a directory and it will be created if it doesn't exist.
 
     OPTIONS:
         -c, --copy        Copy files instead of moving them
@@ -101,16 +102,3 @@ pub fn get_help_str() -> &'static str {
         mve dir1 dir2 --exclude node_modules .git
     ";
 }
-
-//pub fn log_incorrect_usage(maybe_pre_log: Option<Logger<std::io::Stdout>>) {
-//    match maybe_pre_log {
-//        Some(pre_log) => {
-//            pre_log.log();
-//            Logger::with_stdout(Level::Info).info(get_help_str()).log();
-//        }
-//        None => Logger::with_stdout(Level::Info)
-//            .error("This is incorrect usage\n")
-//            .info(get_help_str())
-//            .log(),
-//    }
-//}

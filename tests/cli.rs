@@ -1,11 +1,23 @@
 use assert_cmd::Command;
-use assert_cmd::cargo::cargo_bin;
 use predicates::prelude::*;
 use std::io;
 use std::env;
+use std::path::{Path, PathBuf};
 
 mod shared;
-use shared::{TestSetup, compute_hash, create_simple_test_setup, remove_dirs, validate_setup};
+use shared::{TestSetup, compute_hash, create_simple_test_setup, create_test_setup_no_destination, create_test_setup_no_source, remove_dirs, validate_setup};
+
+fn fresh_sibling(base: &Path, suffix: &str) -> PathBuf {
+    let parent = base.parent().unwrap();
+    let name = base.file_name().unwrap().to_string_lossy();
+    let mut candidate = parent.join(format!("{}{}", name, suffix));
+    let mut post_num = 1;
+    while candidate.exists() {
+        candidate = parent.join(format!("{}{}_{}", name, suffix, post_num));
+        post_num += 1;
+    }
+    return candidate;
+}
 
 #[test]
 fn test_move_except_single_file() {
@@ -13,11 +25,13 @@ fn test_move_except_single_file() {
     let setup : io::Result<TestSetup> = create_simple_test_setup(vec!["file1"]);
     validate_setup(&setup);
 
-    let TestSetup{source_dir, dest_dir, files} = setup.unwrap();
+    let TestSetup{source_dir: Some(source_dir), dest_dir: Some(dest_dir), files} = setup.unwrap() else {
+        panic!("Expected both source and destination directories");
+    };
     println!("source_dir: {}, source: {}", env::current_dir().unwrap().display(), source_dir.display());
     //assert!(env::current_dir().unwrap() == *source_dir, "{} , {}", env::current_dir().unwrap().display(), source_dir.display());
  
-    let mut cmd  = Command::new(cargo_bin!());
+    let mut cmd  = Command::new(assert_cmd::cargo::cargo_bin!("mve"));
     cmd.current_dir(&source_dir)
         .arg("file1")
         .arg(&dest_dir);
@@ -43,11 +57,13 @@ fn test_multiple_files() {
     let setup : io::Result<TestSetup> = create_simple_test_setup(vec!["file1", "file2", "file3"]);
     validate_setup(&setup);
 
-    let TestSetup{source_dir, dest_dir, files} = setup.unwrap();
+    let TestSetup{source_dir: Some(source_dir), dest_dir: Some(dest_dir), files} = setup.unwrap() else {
+        panic!("Expected both source and destination directories");
+    };
     println!("source_dir: {}, source: {}", env::current_dir().unwrap().display(), source_dir.display());
     //assert!(env::current_dir().unwrap() == *source_dir, "{} , {}", env::current_dir().unwrap().display(), source_dir.display());
 
-    let mut cmd = Command::new(cargo_bin!());
+    let mut cmd = Command::new(assert_cmd::cargo::cargo_bin!("mve"));
 
     cmd.current_dir(&source_dir)
         .arg("file1")
@@ -79,11 +95,13 @@ fn test_glob_patterns() {
     let setup : io::Result<TestSetup> = create_simple_test_setup(vec!["file1", "file2", "file3"]);
     validate_setup(&setup);
 
-    let TestSetup{source_dir, dest_dir, files} = setup.unwrap();
+    let TestSetup{source_dir: Some(source_dir), dest_dir: Some(dest_dir), files} = setup.unwrap() else {
+        panic!("Expected both source and destination directories");
+    };
     println!("source_dir: {}, source: {}", env::current_dir().unwrap().display(), source_dir.display());
     //assert!(env::current_dir().unwrap() == *source_dir, "{} , {}", env::current_dir().unwrap().display(), source_dir.display());
 
-    let mut cmd = Command::new(cargo_bin!());
+    let mut cmd = Command::new(assert_cmd::cargo::cargo_bin!("mve"));
     cmd.current_dir(&source_dir)
         .arg("file*")
         .arg(&dest_dir);
@@ -120,11 +138,13 @@ fn test_exclusions() {
     let setup : io::Result<TestSetup> = create_simple_test_setup(file_names.clone());
     validate_setup(&setup);
 
-    let TestSetup{source_dir, dest_dir, files} = setup.unwrap();
+    let TestSetup{source_dir: Some(source_dir), dest_dir: Some(dest_dir), files} = setup.unwrap() else {
+        panic!("Expected both source and destination directories");
+    };
     println!("source_dir: {}, source: {}", env::current_dir().unwrap().display(), source_dir.display());
     //assert!(env::current_dir().unwrap() == *source_dir, "{} , {}", env::current_dir().unwrap().display(), source_dir.display());
 
-    let mut cmd = Command::new(cargo_bin!());
+    let mut cmd = Command::new(assert_cmd::cargo::cargo_bin!("mve"));
     cmd.current_dir(&source_dir)
         .arg("file*")
         .arg(&dest_dir)
@@ -172,7 +192,9 @@ fn test_new_directory_creation() {
     let setup : io::Result<TestSetup> = create_simple_test_setup(vec!["file1"]);
     validate_setup(&setup);
 
-    let TestSetup{source_dir, dest_dir, files} = setup.unwrap();
+    let TestSetup{source_dir: Some(source_dir), dest_dir: Some(dest_dir), files} = setup.unwrap() else {
+        panic!("Expected both source and destination directories");
+    };
     println!("source_dir: {}, source: {}", env::current_dir().unwrap().display(), source_dir.display());
     //assert!(env::current_dir().unwrap() == *source_dir, "{} , {}", env::current_dir().unwrap().display(), source_dir.display());
     
@@ -186,7 +208,7 @@ fn test_new_directory_creation() {
         post_num += 1;
     }
 
-    let mut cmd = Command::new(cargo_bin!());
+    let mut cmd = Command::new(assert_cmd::cargo::cargo_bin!("mve"));
     cmd.current_dir(&source_dir)
         .arg("file1")
         .arg(&new_dest_dir);
@@ -222,11 +244,13 @@ fn test_copy_only() {
     let setup : io::Result<TestSetup> = create_simple_test_setup(file_names.clone());
     validate_setup(&setup);
 
-    let TestSetup{source_dir, dest_dir, files} = setup.unwrap();
+    let TestSetup{source_dir: Some(source_dir), dest_dir: Some(dest_dir), files} = setup.unwrap() else {
+        panic!("Expected both source and destination directories");
+    };
     println!("source_dir: {}, source: {}", env::current_dir().unwrap().display(), source_dir.display());
     //assert!(env::current_dir().unwrap() == *source_dir, "{} , {}", env::current_dir().unwrap().display(), source_dir.display());
     
-    let mut cmd = Command::new(cargo_bin!());
+    let mut cmd = Command::new(assert_cmd::cargo::cargo_bin!("mve"));
     cmd.current_dir(&source_dir)
         .arg("-c")       // Copy mode
         .arg("*.txt")    // Match txt files
@@ -278,11 +302,13 @@ fn test_verbose_mode() {
     let setup : io::Result<TestSetup> = create_simple_test_setup(file_names.clone());
     validate_setup(&setup);
 
-    let TestSetup{source_dir, dest_dir, ..} = setup.unwrap();
+    let TestSetup{source_dir: Some(source_dir), dest_dir: Some(dest_dir), ..} = setup.unwrap() else {
+        panic!("Expected both source and destination directories");
+    };
     println!("source_dir: {}, source: {}", env::current_dir().unwrap().display(), source_dir.display());
     //assert!(env::current_dir().unwrap() == *source_dir, "{} , {}", env::current_dir().unwrap().display(), source_dir.display());
     
-    let mut cmd = Command::new(cargo_bin!());
+    let mut cmd = Command::new(assert_cmd::cargo::cargo_bin!("mve"));
     cmd.current_dir(&source_dir)
         .arg("-c")       // Copy mode
         .arg("-v")       // Verbose mode
@@ -324,6 +350,151 @@ fn test_verbose_mode() {
         let log = format!("Copied file {} -> {}", source_path.display(), dest_path.display());
         assert!(!stdout_str.contains(&log), "Stdout should NOT contain log: {}", log);
         assert!(!dest_path.exists(), "File {} should NOT exist in destination", name);
+    }
+
+    remove_dirs(&[source_dir, dest_dir]);
+}
+
+#[test]
+fn test_no_source_path() {
+    println!("Testing test_no_source_path");
+    let input_files = vec!["aaa.txt", "aab.txt", "aac.txt"];
+    let setup: io::Result<TestSetup> = create_test_setup_no_source("no_source_dest".to_string(), input_files.clone());
+    validate_setup(&setup);
+
+    let TestSetup { source_dir, dest_dir: Some(dest_dir), files } = setup.unwrap() else {
+        panic!("Expected a destination directory");
+    };
+    assert!(source_dir.is_none(), "No source directory should have been created");
+    assert!(files.is_empty(), "Input files should have no effect without a source directory");
+
+    let mut cmd = Command::new(assert_cmd::cargo::cargo_bin!("mve"));
+    cmd.current_dir(&dest_dir)
+        .arg("does_not_exist_*")
+        .arg(&dest_dir);
+
+    cmd.assert()
+        .success()
+        .stdout(predicate::str::contains("There are no files to move check the input parameters"));
+
+    assert!(dest_dir.exists(), "Destination should still exist");
+    assert_eq!(std::fs::read_dir(&dest_dir).unwrap().count(), 0, "Destination should remain empty");
+
+    remove_dirs(&[dest_dir]);
+}
+
+#[test]
+fn test_no_destination_path() {
+    println!("Testing test_no_destination_path");
+    let input_files = vec!["aaa.txt", "aab.txt", "aac.txt"];
+    let setup: io::Result<TestSetup> = create_test_setup_no_destination("no_dest_source".to_string(), input_files.clone());
+    validate_setup(&setup);
+
+    let TestSetup { source_dir: Some(source_dir), dest_dir, files } = setup.unwrap() else {
+        panic!("Expected a source directory");
+    };
+    assert!(dest_dir.is_none(), "No destination directory should have been created");
+    assert_eq!(files.len(), input_files.len());
+
+    let new_dest = fresh_sibling(&source_dir, "_out");
+    assert!(!new_dest.exists(), "Chosen destination should not exist before the run");
+
+    let mut cmd = Command::new(assert_cmd::cargo::cargo_bin!("mve"));
+    cmd.current_dir(&source_dir)
+        .arg("aa*")
+        .arg(&new_dest);
+
+    cmd.assert()
+        .success()
+        .stdout(predicate::str::contains(format!("{} Created!", new_dest.display())));
+
+    assert!(new_dest.exists(), "Destination should have been created");
+    for (original_path, original_hash) in &files {
+        let file_name = original_path.file_name().unwrap();
+        let moved_path = new_dest.join(file_name);
+        assert!(moved_path.exists(), "File {} should exist in destination", file_name.to_string_lossy());
+        assert!(!original_path.exists(), "File {} should no longer exist in source", file_name.to_string_lossy());
+        let current_hash = compute_hash(&moved_path).unwrap();
+        assert_eq!(original_hash, &current_hash, "Hash mismatch for file {}", file_name.to_string_lossy());
+    }
+
+    remove_dirs(&[source_dir, new_dest]);
+}
+
+#[test]
+fn test_no_glob_match_does_not_create_dest() {
+    println!("The input glob shouldn't match with any input");
+    let input_files = vec!["aaa.txt", "aab.txt", "aac.txt"];
+    let setup: io::Result<TestSetup> = create_test_setup_no_destination("no_match_source".to_string(), input_files.clone());
+    validate_setup(&setup);
+
+    let TestSetup { source_dir: Some(source_dir), dest_dir, files } = setup.unwrap() else {
+        panic!("Expected a source directory");
+    };
+    assert!(dest_dir.is_none(), "No destination directory should have been created");
+    assert_eq!(files.len(), input_files.len());
+
+    let new_dest = fresh_sibling(&source_dir, "_out");
+    assert!(!new_dest.exists(), "Chosen destination should not exist before the run");
+
+    let mut cmd = Command::new(assert_cmd::cargo::cargo_bin!("mve"));
+    cmd.current_dir(&source_dir)
+        .arg("aa")
+        .arg(&new_dest);
+
+
+    assert!(!new_dest.exists(), "Destination should not be created when no files match");
+
+    cmd.assert()
+        .success()
+        .stdout(predicate::str::contains("There are no files to move check the input parameters"));
+
+
+    for (original_path, original_hash) in &files {
+        assert!(original_path.exists(), "File {} should still exist in source", original_path.display());
+        let current_hash = compute_hash(original_path).expect("Failed to compute hash of source file");
+        assert_eq!(original_hash, &current_hash, "Hash mismatch for file {}", original_path.display());
+    }
+
+    remove_dirs(&[source_dir]);
+    if new_dest.exists() {
+        remove_dirs(&[new_dest]);
+    }
+}
+
+#[test]
+fn test_empty_move_list() {
+    println!("Testing the case when the file is empty, nothing should be done");
+    let file_names = vec!["aaa.txt","aab.txt", "aac.txt"];
+
+    let setup : io::Result<TestSetup> = create_simple_test_setup(file_names.clone());
+    validate_setup(&setup);
+
+    let TestSetup{source_dir: Some(source_dir), dest_dir: Some(dest_dir), files} = setup.unwrap() else {
+        panic!("Expected both source and destination directories");
+    };
+    println!("source_dir: {}, source: {}", env::current_dir().unwrap().display(), source_dir.display());
+
+    // Remove the destination so we can verify that it is NOT re-created when there is nothing to move
+    std::fs::remove_dir_all(&dest_dir).expect("Failed to remove destination dir for the test");
+
+    let mut cmd = Command::new(assert_cmd::cargo::cargo_bin!("mve"));
+    cmd.current_dir(&source_dir)
+        .arg("aa") // User forgets the `*` glob, so no file matches
+        .arg(&dest_dir);
+
+    cmd.assert()
+        .success()
+        .stdout(predicate::str::contains("There are no files to move check the input parameters"));
+
+    // No file matched, so the destination should not be created
+    assert!(!dest_dir.exists(), "Destination should not be created when there are no files to move");
+
+    // And none of the source files should have been touched
+    for (original_path, original_hash) in &files {
+        assert!(original_path.exists(), "File {} should still exist in source", original_path.display());
+        let current_hash = compute_hash(original_path).expect("Failed to compute hash of source file");
+        assert_eq!(original_hash, &current_hash, "Hash mismatch for file {}", original_path.display());
     }
 
     remove_dirs(&[source_dir, dest_dir]);
